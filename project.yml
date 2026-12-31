@@ -15,10 +15,15 @@ targets:
       - Sources
     dependencies:
       - package: ZIPFoundation
+    postBuildScripts:
+      - name: Copy Info.plist
+        script: |
+          cp "${SRCROOT}/Info.plist" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
     settings:
       base:
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.aeon.AeonConverter
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""
