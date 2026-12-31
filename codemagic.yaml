@@ -7,16 +7,13 @@ workflows:
       - name: Install XcodeGen
         script: |
           brew install xcodegen
-      - name: Generate Xcode Project
+      - name: Prepare Sources & Generate Xcode Project
         script: |
-          PROJ_DIR=$(dirname "$(find . -name "project.yml" | head -n 1)")
-          echo "Found project.yml in: $PROJ_DIR"
-          cd "$PROJ_DIR"
+          mkdir -p Sources
+          find . -maxdepth 3 -name "*.swift" -exec cp -n {} Sources/ \;
           xcodegen generate
       - name: Build Unsigned App
         script: |
-          PROJ_DIR=$(dirname "$(find . -name "project.yml" | head -n 1)")
-          cd "$PROJ_DIR"
           xcodebuild clean build \
             -project AeonConverter.xcodeproj \
             -scheme AeonConverter \
@@ -28,9 +25,8 @@ workflows:
             CODE_SIGNING_ALLOWED=NO
       - name: Package IPA
         script: |
-          PROJ_DIR=$(dirname "$(find . -name "project.yml" | head -n 1)")
           mkdir -p Payload
-          cp -r "$PROJ_DIR/build/Build/Products/Release-iphoneos/AeonConverter.app" Payload/
+          cp -r build/Build/Products/Release-iphoneos/AeonConverter.app Payload/
           zip -r AeonConverter.ipa Payload
     artifacts:
       - AeonConverter.ipa
