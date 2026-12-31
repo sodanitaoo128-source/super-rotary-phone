@@ -1,32 +1,30 @@
-workflows:
-  ios-unsigned-ipa:
-    name: Build AeonConverter IPA
-    instance_type: mac_mini_m2
-    max_build_duration: 30
-    scripts:
-      - name: Install XcodeGen
-        script: |
-          brew install xcodegen
-      - name: Prepare Sources & Generate Xcode Project
-        script: |
-          mkdir -p Sources
-          find . -maxdepth 3 -name "*.swift" -exec cp -n {} Sources/ \;
-          xcodegen generate
-      - name: Build Unsigned App
-        script: |
-          xcodebuild clean build \
-            -project AeonConverter.xcodeproj \
-            -scheme AeonConverter \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
-      - name: Package IPA
-        script: |
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/AeonConverter.app Payload/
-          zip -r AeonConverter.ipa Payload
-    artifacts:
-      - AeonConverter.ipa
+name: AeonConverter
+options:
+  bundleIdPrefix: com.aeon
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  ZIPFoundation:
+    url: https://github.com
+    from: "0.9.19"
+targets:
+  AeonConverter:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    dependencies:
+      - package: ZIPFoundation
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: Aeon
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
