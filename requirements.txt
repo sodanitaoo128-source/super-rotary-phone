@@ -1,6 +1,0 @@
-flask
-gunicorn
-UnityPy
-Pillow
-lz4
-brotli
